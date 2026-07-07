@@ -603,19 +603,20 @@
     }
 
     // 외부 호스팅(index.html) → 앱스크립트 API로 fetch POST
-    // Content-Type을 지정하지 않으면 text/plain 으로 전송돼 CORS 프리플라이트를 피합니다.
+    // 앱스크립트는 CORS 응답 헤더를 못 붙이므로 mode:'no-cors' 로 전송합니다.
+    // (POST 자체는 전달돼 시트에 저장됨. 다만 응답은 읽을 수 없어 전송 성공으로 간주)
+    // Content-Type을 지정하지 않으면 text/plain 으로 전송돼 프리플라이트를 피합니다.
     fetch(SUBMIT_URL, {
       method: 'POST',
+      mode: 'no-cors',
       body: JSON.stringify(payload)
     })
-    .then(function(r){ return r.json(); })
-    .then(function(res){
+    .then(function(){
       $('sending').classList.remove('show');
-      if(res && res.ok){ go(order.indexOf('done')); }
-      else { btn.disabled=false; $('errSubmit').classList.add('show'); }
+      go(order.indexOf('done'));
     })
     .catch(function(err){
-      console.log('[submit] 오류', err);
+      console.log('[submit] 네트워크 오류', err);
       $('sending').classList.remove('show');
       btn.disabled = false;
       $('errSubmit').classList.add('show');
